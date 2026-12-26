@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#040f2a">
+  <meta name="description" content="湖南工业大学双创实验室 · AI 辅助项目组。与 AI 一起，把想法做成作品。">
+  <title>AI 辅助项目组 · 湖南工业大学双创实验室</title>
+  <link rel="icon" href="../assets/mark.webp">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="responsive.css">
+  <!-- FONT_LICENSE -->
+</head>
+<body data-at="0">
+  <svg aria-hidden="true" width="0" height="0" class="symbols">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
+    <symbol id="long-arrow" viewBox="0 0 36 20"><path d="M1 10h34M26 2l9 8-9 8"/></symbol>
+    <symbol id="x" viewBox="0 0 24 24"><path d="M3 3l18 18M21 3 3 21"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 1v17m-6-6 6 6 6-6M2 22h20"/></symbol>
+  </svg>
+  <div class="sky" aria-hidden="true">
+    <img class="night" id="night" src="../assets/night.webp" alt="">
+    <img class="dawn" id="aurora" src="../assets/aurora.webp" alt="">
+    <div class="shadow for-gallery"></div>
+    <div class="shadow for-lab"></div>
+    <div class="shadow for-card"></div>
+    <canvas id="silk"></canvas>
+    <canvas id="exhibit"></canvas>
+  </div>
+  <div class="stage" aria-hidden="true">
+    <img id="atlas" src="../assets/bird.webp" alt="" fetchpriority="high">
+    <canvas id="bird"></canvas>
+    <canvas id="wake"></canvas>
+  </div>
+  <header>
+    <a class="brand" href="#home">
+      <img id="mark" src="../assets/mark.webp" alt="">
+      <span>湖南工业大学</span><i></i><span>双创实验室</span>
+    </a>
+    <nav aria-label="主导航" id="nav">
+      <a href="#home" aria-current="page">首页</a>
+      <a href="#focus">方向</a>
+      <a href="#lab">实验</a>
+      <a href="#about">关于</a>
+      <a href="#join" class="join">加入我们<svg><use href="#arrow"/></svg></a>
+    </nav>
+    <button class="menu" aria-label="目录" aria-expanded="false" aria-controls="nav"><i></i><i></i></button>
+    <button class="dismiss" aria-label="关闭名片"><svg><use href="#x"/></svg></button>
+  </header>
+  <main>
+    <section class="page active" id="home" aria-labelledby="title">
+      <h1 id="title" class="appear"><em>AI</em>
+        <svg class="logotype" viewBox="0 0 376 207" aria-hidden="true">
+          <path fill-rule="evenodd" d="M0 205.6C16 205.2 29.5 193.5 47.5 172.6L196 0H197.4L184.3 167.2C182.6 190.8 188.2 205.6 206 205.6V207H120V205.6C142.4 205 151 193.8 152.2 176L156.5 126.6H90L63 158C36.5 189.6 46.6 204.8 68 205.6V207H0ZM92.1 124H156.7L164.3 39.6Z"/>
+          <path d="M288 2H376V3.5C356.5 3.5 344.8 10.6 336 29.8L267.7 177.7C258.8 197.1 267.7 205.5 286 205.5V207H202V205.5C217 205 226 196.7 235.4 176.4L304.8 26C312.4 9.7 307.4 3.5 288 3.5Z"/>
+        </svg>
+        <span>辅助项目组</span></h1>
+    </section>
+    <section class="page" id="focus" aria-label="探索方向" inert>
+      <div id="fieldwork" role="img" aria-label="触碰花瓣，让光丝舒展"></div>
+      <div class="directions appear" role="group" aria-label="切换方向">
+        <button id="former" aria-label="上一个方向"><svg><use href="#long-arrow"/></svg></button>
+        <div class="caption" aria-live="polite" aria-atomic="true">
+          <h2>生成式设计</h2>
+          <p>移动光标，让花瓣随你舒展</p>
+        </div>
+        <button id="latter" aria-label="下一个方向"><svg><use href="#long-arrow"/></svg></button>
+      </div>
+    </section>
+    <section class="page" id="lab" aria-label="互动实验" inert>
+      <canvas id="particles" role="img" aria-label="发光粒子组成的 HUT"></canvas>
+      <div class="controls appear">
+        <form id="words">
+          <input id="word" value="HUT" maxlength="10" autocomplete="off" spellcheck="false" required
+            placeholder="输入文字" aria-label="输入文字，按回车生成星光" title="输入文字，按回车生成星光">
+          <button aria-label="生成粒子" title="生成粒子"><svg><use href="#arrow"/></svg></button>
+        </form>
+        <button class="save" aria-label="保存画面" title="保存画面"><svg><use href="#download"/></svg></button>
+      </div>
+    </section>
+    <section class="page" id="about" aria-labelledby="about-title" inert>
+      <div class="about-copy">
+        <h2 class="appear" id="about-title">关于我们</h2>
+        <p class="appear">湖南工业大学双创实验室 · AI 辅助项目组<br>我们和 AI 一起，把想法做成作品。</p>
+        <a class="circle-link join appear" href="#join"><i><svg><use href="#arrow"/></svg></i>加入我们</a>
+      </div>
+    </section>
+    <section class="page" id="join" aria-labelledby="join-title" inert>
+      <div class="signature appear">
+        <em>Hello,</em>
+        <span id="greeting">创造者</span>
+        <small><span id="field">AI 辅助开发</span><i></i>AI 辅助项目组</small>
+      </div>
+      <form id="profile" class="appear">
+        <h2 id="join-title">加入我们</h2>
+        <p>先做一张属于你的创意名片。</p>
+        <label for="name">你的昵称</label>
+        <input id="name" maxlength="12" placeholder="创造者" autocomplete="off">
+        <label for="interest">感兴趣的方向</label>
+        <div class="select">
+          <select id="interest">
+            <option>AI 辅助开发</option>
+            <option>生成式设计</option>
+            <option>智能交互</option>
+          </select>
+        </div>
+        <button class="circle-link"><i><svg class="down"><use href="#arrow"/></svg></i>
+          <span>下载名片<small>仅在本机生成，不提交报名信息</small></span>
+        </button>
+      </form>
+    </section>
+  </main>
+  <footer>
+    <button class="circle-link" id="more"><i><svg class="down"><use href="#arrow"/></svg></i><span>向下探索</span></button>
+    <div class="index" aria-label="章节导航">
+      <button id="prev" aria-label="上一幕" title="上一幕">01</button>
+      <div class="measure"><i></i></div>
+      <button id="end" aria-label="最后一幕" title="最后一幕">04</button>
+    </div>
+  </footer>
+  <span id="notice" role="status"></span>
+  <script src="bird.js"></script>
+  <script src="sky.js"></script>
+  <script src="forms.js"></script>
+  <script src="exhibit.js"></script>
+  <script src="flight.js"></script>
+  <script src="particles.js"></script>
+  <script src="site.js"></script>
+</body>
+</html>

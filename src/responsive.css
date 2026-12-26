@@ -1,0 +1,101 @@
+@media (max-width:1100px) {
+  :root { --edge: 4vw; --fine: 15px; }
+  .brand { font-size: 1em; }
+  nav { --gap: 3.1vw; }
+  .about-copy p { font-size: 1.65vw; letter-spacing: .18em; }
+  #profile { width: 34%; }
+  #profile button { font-size: 19px; }
+}
+@media (max-aspect-ratio: 1/1), (max-width: 820px) {
+  :root { --edge: 6vw; --upper: max(2svh,env(safe-area-inset-top)); --lower: max(4.6svh,env(safe-area-inset-bottom)); }
+  nav, nav::after { display: none; }
+  nav a[aria-current]::after { content: ""; position: absolute; left: 0; bottom: 0; width: calc(100% - .48em); height: 1px; background: currentColor; }
+  .menu { display: flex; flex-direction: column; gap: 8px; margin-right: -8px; }
+  .menu i { width: 26px; height: 1px; background: white; transition: transform .38s var(--ease); }
+  .expanded .menu i:first-child { transform: translateY(4.5px) rotate(45deg); }
+  .expanded .menu i:last-child { transform: translateY(-4.5px) rotate(-45deg); }
+  .expanded nav { display: flex; position: fixed; z-index: -1; flex-direction: column; justify-content: center; gap: 2svh; inset: 0; background: #04112ad9; backdrop-filter: blur(16px); animation: emerge .5s var(--ease); }
+  .expanded ~ footer { visibility: hidden; }
+  .expanded nav a { font-size: clamp(18px,3.2svh,36px); letter-spacing: .48em; padding: min(1.5svh,.6em) 0; }
+  nav .join { margin: 0; }
+}
+@media (max-aspect-ratio: 1/1) {
+  :root { --fine: clamp(13px,3.15vw,21px); }
+  .brand { font-size: clamp(13px,3.24vw,22px); gap: .65em; letter-spacing: .105em; }
+  .brand img { width: 1.95em; }
+  .sky img { object-fit: cover; object-position: 49% center; }
+  .sky .night { transform: scale(1.02) translateY(-.1%); object-position: 27% center; }
+  [data-at="0"] .night { transform: scale(1.105) translateY(-4.5%); opacity: .79; }
+  [data-at="4"] .night { transform: scale(1.42) translate(-11%,-9%); }
+  .for-card { background: linear-gradient(0deg,#010822ed 9%,#030f2ca6 45%,transparent 73%); }
+  [data-at="2"] .night { transform: scale(1.24) translateY(7.5%); }
+  h1 { top: 20.8%; left: 50%; translate: -50% -50%; width: auto; text-align: center; }
+  .logotype { margin: 0 auto; width: min(52.6vw,25svh); translate: 2% 0; stroke: currentColor; stroke-width: .54px; }
+  h1 span { font-size: min(5.56vw,3.6svh); letter-spacing: 1.15em; padding-left: 1.15em; margin-left: 0; }
+  [data-at="1"] .night { transform: translateY(7.7%) scale(1.18); }
+  .directions { top: 75%; grid-template-columns: auto minmax(14.6em,auto) auto; }
+  .caption h2 { font-size: 1.48em; }
+  .caption p { font-size: max(12px,.85em); letter-spacing: .15em; }
+  #lab .controls { width: 71%; top: 57%; gap: 4.6vw; }
+  #word { font-size: 1em; }
+  #words button, .save { font-size: .91em; }
+  .about-copy { top: 17%; left: 9%; }
+  .about-copy h2 { font-size: min(9.4vw,5.4svh); }
+  .about-copy p { font-size: clamp(13px,3.46vw,21px); margin: 1.6em 0; letter-spacing: .1em; }
+  .about-copy .circle-link, #profile button { --ring: 43px; font-size: clamp(15px, 3.85vw, 22px); }
+  .signature { bottom: auto; top: 31%; width: 88%; font-size: 3.9vw; left: 8%; }
+  .signature em { font-size: min(11vw,6.7svh); }
+  #greeting { font-size: min(1.1em,calc(51vw / var(--letters,1))); }
+  .signature small { font-size: clamp(11px,.76em,18px); letter-spacing: .2em; }
+  #profile { top: 53%; translate: 0 0; width: 84%; right: 8%; font-size: clamp(13px, 2.9vw, 20px); }
+  #profile h2 { font-size: min(6.4vw,3.4svh); letter-spacing: .68em; }
+  #profile p { margin-top: .66em; letter-spacing: .15em; }
+  #profile label { margin: 2.35svh 0 .44em; }
+  #profile input, #profile select { font-size: max(16px,1.15em); }
+  #profile button { margin-top: 3.5svh; }
+  #profile button small { font-size: clamp(11px,1.4vw,16px); }
+  footer { --ring: clamp(34px,8vw,54px); }
+  .circle-link { gap: 1em; letter-spacing: .26em; }
+  .index { gap: .8em; }
+  .index button { font-size: 1.29em; }
+  #prev { font-size: 2.14em; }
+  .measure { width: 12vw; }
+  #notice { bottom: 1svh; white-space: nowrap; }
+}
+@media (max-aspect-ratio: 1/1) and (min-aspect-ratio: 7/10) {
+  .signature { top: 25%; }
+  #profile { top: 50%; }
+  .about-copy { top: 15%; }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 630px) {
+  :root { --edge: 4vw; --ring: 36px; --fine: clamp(12px,2.45svh,15px); --upper: 1.5svh; --lower: 4svh; }
+  .brand { font-size: 14px; }
+  .about-copy .circle-link { font-size: 13px; --ring: 34px; }
+  .about-copy p { font-size: min(2vw,3.45svh); margin: 1em 0; }
+  .directions { top: 75%; }
+  .caption h2 { font-size: 1.27em; }
+  .caption p { margin-top: -.48em; font-size: 11px; letter-spacing: .15em; }
+  .controls { width: 35%; font-size: 16px; }
+  #profile { top: 52%; font-size: 12px; }
+  #profile label { margin: 3svh 0 1svh; }
+  #profile p { margin-top: 2svh; }
+  #profile button { margin-top: 4svh; font-size: 14px; --ring: 36px; }
+  #profile .circle-link small { font-size: 10px; }
+  #profile input, #profile select { padding: 0; font-size: 16px; }
+}
+@media (max-height:660px) and (orientation:portrait) {
+  .directions { top: 72%; }
+  .caption p { margin-top: -.23em; }
+  .signature { top: 28%; }
+  #profile { top: 48%; }
+  #profile label { margin-top: .88em; }
+  #profile button { margin-top: 1em; }
+  .about-copy { top: 13%; }
+}
+@media (max-width: 360px) {
+  .directions { grid-template-columns: 44px minmax(172px,auto) 44px; }
+  .caption p { letter-spacing: .06em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::after, *::before { animation: none !important; transition: none !important; }
+}

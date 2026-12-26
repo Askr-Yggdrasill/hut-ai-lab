@@ -1,0 +1,13 @@
+{
+  "name": "hut-prismatic-flight",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node build.mjs --serve"
+  },
+  "dependencies": {
+    "@fontsource-variable/bodoni-moda": "6.0.0"
+  }
+}
