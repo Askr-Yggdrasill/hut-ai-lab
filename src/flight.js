@@ -37,15 +37,13 @@ async function flightController(initialPage, motion) {
       [.57,.45,.615,.765,35,15,14],
       pieces[choice],
       [.82,.31,.102,.139,25,15,14],
-      [.624,.567,.474,.62,2,23,10],
-      [.252,.373,.49,.593,34,15,14]
+      [.624,.567,.474,.62,2,23,10]
     ];
     const tall=[
       w/h<.615?[.414,.505,.864,.423,35,11,19]:[.414,.515,.84,.407,34,15,14],
       pieces[choice],
       [.758,.197,.264,.153,27,16,15],
-      [.478,.653,.711,.359,7,23,9],
-      [.648,tight?.239:.228,.548,.25,-28,164,-12]
+      [.478,.653,.711,.359,7,23,9]
     ];
     const [x,y,sw,sh,pitch,yaw,bank]=(portrait?tall:wide)[page];
     return {x:w*x,y:h*y,scale:min(sw*w/1380,sh*h/1090),pitch:pitch*R,yaw:yaw*R,bank:bank*R};
@@ -79,11 +77,7 @@ async function flightController(initialPage, motion) {
     '23':[[.813,.63,.715,.704],[.225,.343,.774,.594]],
     '30':[[.033,.616,.582,.031],[.016,.488,.91,.255]],
     '02':[[.255,.568,.973,.666],[.151,.761,.971,.639]],
-    '13':[[.434,.265,.858,.268],[.962,.454,.909,.708]],
-    '04':[[.534,.195,.101,.69],[.028,.408,.236,.15]],
-    '14':[[.573,.207,.512,.744],[.742,.53,.122,.349]],
-    '24':[[.659,.113,.488,.62],[.23,.054,.127,.431]],
-    '34':[[.547,.253,.209,.648],[.112,.521,.249,.149]]
+    '13':[[.434,.265,.858,.268],[.962,.454,.909,.708]]
   };
   const tau=PI*2;
   function fly(plan,t) {
@@ -174,7 +168,7 @@ async function flightController(initialPage, motion) {
       ay=from.y/h-.12*sin(from.pitch)*cos(from.yaw);
     }
     const a={x:w*ax,y:h*ay}, b={x:w*bx,y:h*by};
-    const duration=interlude?1.536:destination===4?1.64:(at===3&&destination===0)?1.96:1.78;
+    const duration=interlude?1.536:(at===3&&destination===0)?1.96:1.78;
     const midScale=interlude?min(.00034*min(w,h),max(end.scale,from.scale)*1.46):min(.000366*min(w,h),max(end.scale,from.scale)*(destination===2||at===2?.89:.595));
     const turns=Math.round(1.99*duration+(from.phase-.32)/tau);
     const beats=turns*tau+.32-from.phase-duration*2.18;
@@ -268,9 +262,5 @@ async function flightController(initialPage, motion) {
   resize();
   exhibit.warm(view);
   document.body.classList.add('ready');
-  return { go, select, accent, trace, snapshot:()=>{drawStill(); return bird;} };
-  function drawStill(){
-    if(frame)cancelAnimationFrame(frame);
-    draw(performance.now());
-  }
+  return { go, select, accent, trace };
 }

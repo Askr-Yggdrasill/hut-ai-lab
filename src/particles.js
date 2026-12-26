@@ -1,6 +1,6 @@
 /* Glyphs are sampled locally. The display uses additive point sprites with a Canvas 2D fallback. */
 function createPlayground(site) {
-  const { $, mobile, motion, font, exportImage, announce, compose, trace } = site;
+  const { $, mobile, motion, font, trace } = site;
   const section = $('#lab');
   const canvas = $('#particles');
   const input = $('#word');
@@ -341,23 +341,6 @@ function createPlayground(site) {
     schedule();
   });
 
-  $('.save').addEventListener('click', async () => {
-    try {
-      writing=2;
-      props.progress=1;
-      start=-10;
-      pointer.heat=0;
-      pulse.start=-10;
-      const shot=compose(canvas.width,canvas.height);
-      const pen=shot.getContext('2d');
-      renderer.draw();
-      pen.drawImage(canvas,0,0);
-      await exportImage(shot, 'HUT-stardust');
-      if(visible)announce('星光画面已生成');
-    } catch {
-      announce('生成失败，请重试');
-    }
-  });
   // Preload hidden glyphs as part of startup, out of the first user-initiated flight.
   prepare();
   if(props.gpu)renderer.draw();
