@@ -8,6 +8,7 @@
   <title>AI 辅助项目组 · 湖南工业大学双创实验室</title>
   <link rel="icon" href="../assets/mark.webp">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="chapters.css">
   <link rel="stylesheet" href="responsive.css">
   <!-- FONT_LICENSE -->
 </head>
@@ -15,6 +16,9 @@
   <svg aria-hidden="true" width="0" height="0" class="symbols">
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
     <symbol id="long-arrow" viewBox="0 0 36 20"><path d="M1 10h34M26 2l9 8-9 8"/></symbol>
+    <symbol id="x" viewBox="0 0 24 24"><path d="M3 3l18 18M21 3 3 21"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+    <symbol id="glint" viewBox="0 0 24 24"><path d="M12 0C13 10 14 11 24 12C14 13 13 14 12 24C11 14 10 13 0 12C10 11 11 10 12 0Z"/></symbol>
   </svg>
   <div class="sky" aria-hidden="true">
     <img class="night" src="../assets/night.webp" alt="">
@@ -39,7 +43,9 @@
       <a href="#focus">方向</a>
       <a href="#lab">实验</a>
       <a href="#about">关于</a>
-      <button class="join" disabled>加入我们</button>
+      <a href="#members">成员</a>
+      <a href="#works">成果</a>
+      <button type="button" class="join" disabled>加入我们</button>
     </nav>
     <button class="menu" aria-label="目录" aria-expanded="false" aria-controls="nav"><i></i><i></i></button>
   </header>
@@ -53,37 +59,115 @@
         <span>辅助项目组</span></h1>
     </section>
     <section class="page" id="focus" aria-label="探索方向" inert>
-      <div id="fieldwork" role="img" aria-label="触碰花瓣，让光丝舒展"></div>
+      <div id="fieldwork" role="img" aria-label="光丝编织的花朵"></div>
       <div class="directions appear" role="group" aria-label="切换方向">
         <button id="former" aria-label="上一个方向"><svg><use href="#long-arrow"/></svg></button>
         <div class="caption" aria-live="polite" aria-atomic="true">
           <h2>生成式设计</h2>
-          <p>移动光标，让花瓣随你舒展</p>
+          <p lang="en">Generative Design</p>
         </div>
         <button id="latter" aria-label="下一个方向"><svg><use href="#long-arrow"/></svg></button>
       </div>
     </section>
-    <section class="page" id="lab" aria-label="互动实验" inert>
+    <section class="page" id="lab" aria-label="光粒实验" inert>
       <canvas id="particles" role="img" aria-label="发光粒子组成的 HUT"></canvas>
-      <form id="words" class="appear">
-        <input id="word" value="HUT" maxlength="10" autocomplete="off" spellcheck="false" required
-          placeholder="输入文字" aria-label="输入文字，按回车生成星光" title="输入文字，按回车生成星光">
-        <button aria-label="生成粒子" title="生成粒子"><svg><use href="#arrow"/></svg></button>
-      </form>
+      <div class="inscription appear">
+        <h2>湖南工业大学</h2>
+        <em lang="en">Hunan University of Technology</em>
+        <form id="words" aria-label="生成粒子文字">
+          <input id="word" value="HUT" maxlength="10" autocomplete="off" spellcheck="false" required
+            placeholder="输入文字" aria-label="输入文字，按回车生成星光" title="输入文字，按回车生成星光">
+          <button type="submit" aria-label="生成粒子" title="生成粒子"><svg><use href="#arrow"/></svg></button>
+        </form>
+      </div>
     </section>
     <section class="page" id="about" aria-labelledby="about-title" inert>
       <div class="about-copy">
         <h2 class="appear" id="about-title">关于我们</h2>
         <p class="appear">湖南工业大学双创实验室 · AI 辅助项目组<br>我们和 AI 一起，把想法做成作品。</p>
+        <a class="circle-link onward appear" href="#intro"><i><svg><use href="#arrow"/></svg></i>走进实验室</a>
+      </div>
+    </section>
+    <section class="page chapter" id="intro" aria-labelledby="intro-title" inert>
+      <div class="illustration atelier" aria-hidden="true">
+        <div class="island"></div>
+        <i class="beacon"></i>
+      </div>
+      <div class="notes">
+        <div class="folio appear"><em lang="en">The Lab</em><i></i>项目组介绍</div>
+        <h2 class="appear" id="intro-title">走进实验室</h2>
+        <div class="appear">
+          <div class="topics" role="group" aria-label="选择介绍主题"></div>
+          <div class="story" aria-live="polite" aria-atomic="true">
+            <p></p>
+            <p></p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="page chapter" id="members" aria-label="成员介绍，以下为虚构示例" inert>
+      <div class="illustration cameo" aria-hidden="true">
+        <div class="orbit"><svg><use href="#glint"/></svg><svg><use href="#glint"/></svg></div>
+        <div class="portrait sprite"></div>
+      </div>
+      <div class="notes">
+        <div class="folio appear"><em lang="en">Members</em><i></i>成员示例</div>
+        <div class="appear">
+          <div class="profile-text" aria-live="polite" aria-atomic="true">
+            <h2></h2>
+            <p class="craft"></p>
+            <p class="bio"></p>
+          </div>
+        </div>
+        <div class="roster appear" role="group" aria-label="切换成员"></div>
+      </div>
+    </section>
+    <section class="page chapter" id="works" aria-label="成果预展" inert>
+      <div class="notes">
+        <div class="folio appear"><em lang="en">Works</em><i></i>概念预展</div>
+        <div class="appear">
+          <div class="piece-text" aria-live="polite" aria-atomic="true">
+            <h2></h2>
+            <p class="medium"></p>
+            <p class="synopsis"></p>
+          </div>
+        </div>
+        <div class="shelf appear" role="group" aria-label="切换作品">
+          <button class="backward" aria-label="上一件作品"><svg><use href="#long-arrow"/></svg></button>
+          <div class="collection"></div>
+          <button class="forward" aria-label="下一件作品"><svg><use href="#long-arrow"/></svg></button>
+        </div>
+      </div>
+      <div class="exhibition">
+        <button id="print" aria-haspopup="dialog">
+          <span class="still"></span>
+          <span class="enlarge"><svg><use href="#expand"/></svg><span>查看大图</span></span>
+        </button>
       </div>
     </section>
   </main>
+  <dialog id="viewer" aria-label="项目大图">
+    <div class="viewer-heading">
+      <span aria-live="polite"></span>
+      <button class="close" aria-label="关闭大图" autofocus><svg><use href="#x"/></svg></button>
+    </div>
+    <div class="viewport">
+      <button id="magnify" aria-label="放大图片" aria-pressed="false"><img alt=""></button>
+    </div>
+    <div class="browse">
+      <button class="backward" aria-label="上一件作品"><svg><use href="#long-arrow"/></svg></button>
+      <em></em>
+      <button class="forward" aria-label="下一件作品"><svg><use href="#long-arrow"/></svg></button>
+    </div>
+  </dialog>
   <script src="bird.js"></script>
   <script src="sky.js"></script>
   <script src="forms.js"></script>
   <script src="exhibit.js"></script>
   <script src="flight.js"></script>
   <script src="particles.js"></script>
+  <script src="content.js"></script>
+  <script src="chapters.js"></script>
   <script src="site.js"></script>
 </body>
 </html>

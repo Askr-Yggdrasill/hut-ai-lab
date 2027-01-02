@@ -1,7 +1,7 @@
 @media (max-width:1100px) {
   :root { --edge: 4vw; --fine: 15px; }
   .brand { font-size: 1em; }
-  nav { --gap: 3.1vw; }
+  nav { --gap: 2.3vw; }
   .about-copy p { font-size: 1.65vw; letter-spacing: .18em; }
 }
 @media (max-aspect-ratio: 1/1), (max-width: 820px) {
@@ -12,9 +12,15 @@
   .menu i { width: 26px; height: 1px; background: white; transition: transform .38s var(--ease); }
   .expanded .menu i:first-child { transform: translateY(4.5px) rotate(45deg); }
   .expanded .menu i:last-child { transform: translateY(-4.5px) rotate(-45deg); }
-  .expanded nav { display: flex; position: fixed; z-index: -1; flex-direction: column; justify-content: center; gap: 2svh; inset: 0; background: #04112ad9; backdrop-filter: blur(16px); animation: emerge .5s var(--ease); }
+  .expanded nav { display: flex; position: fixed; z-index: -1; flex-direction: column; justify-content: center; gap: 1.32svh; inset: 0; background: linear-gradient(135deg,#020d2aef,#041130ce 55%,#0b2356cc); animation: emerge .5s var(--ease); }
+  .expanded ~ main { opacity: 0; }
   .expanded nav a, .expanded nav .join { font-size: clamp(18px,3.2svh,36px); letter-spacing: .48em; padding: min(1.5svh,.6em) 0; }
   nav .join { margin: 0; }
+}
+@media (max-height: 490px) and (orientation:landscape) {
+  .expanded nav { display: grid; grid-template-columns: repeat(3,auto); align-content: center; gap: 1.2svh 7vw; padding-top: 10svh; }
+  .expanded nav a, .expanded nav .join { font-size: clamp(14px,4.8svh,21px); }
+  .expanded nav .join { grid-column: 1 / -1; justify-self: center; }
 }
 @media (max-aspect-ratio: 1/1) {
   :root { --fine: clamp(13px,3.15vw,21px); }
@@ -31,12 +37,12 @@
   .directions { top: 75%; grid-template-columns: auto minmax(14.6em,auto) auto; }
   .caption h2 { font-size: 1.48em; }
   .caption p { font-size: max(12px,.85em); letter-spacing: .15em; }
-  #words { width: 62%; top: 57%; }
-  #word { font-size: 1em; }
-  #words button { font-size: .91em; }
   .about-copy { top: 17%; left: 9%; }
   .about-copy h2 { font-size: min(9.4vw,5.4svh); }
   .about-copy p { font-size: clamp(13px,3.46vw,21px); margin: 1.6em 0; letter-spacing: .1em; }
+  .about-copy .circle-link { --ring: 43px; font-size: clamp(15px, 3.85vw, 22px); }
+  #words { width: min(62vw,420px); font-size: clamp(16px,3.7vw,24px); margin-top: 3.1svh; }
+  .circle-link { gap: 1em; letter-spacing: .26em; }
 }
 @media (max-aspect-ratio: 1/1) and (min-aspect-ratio: 7/10) {
   .about-copy { top: 15%; }
@@ -44,11 +50,13 @@
 @media (min-aspect-ratio: 1/1) and (max-height: 630px) {
   :root { --edge: 4vw; --fine: clamp(12px,2.45svh,15px); --upper: 1.5svh; }
   .brand { font-size: 14px; }
+  .inscription { top: 56%; }
+  #words { width: clamp(170px,30vw,300px); font-size: 16px; margin-top: 1.2svh; }
+  .about-copy .circle-link { font-size: 13px; --ring: 34px; }
   .about-copy p { font-size: min(2vw,3.45svh); margin: 1em 0; }
   .directions { top: 75%; }
   .caption h2 { font-size: 1.27em; }
   .caption p { margin-top: -.48em; font-size: 11px; letter-spacing: .15em; }
-  #words { width: 30%; font-size: 16px; }
 }
 @media (max-height:660px) and (orientation:portrait) {
   .directions { top: 72%; }

@@ -1,37 +1,42 @@
 // Parametric surfaces for the gallery. Each sheet is built once, before any deformation.
 // Curves have an implicit root at the common light source. The three rails form a curled blade.
 function sculptureMesh(mode, coarse=false) {
-  const data=[],faces=[],sparks=[],curves=[];
-  const {min,max,cos,sin,PI}=Math;
+  const grids=[],sparks=[],curves=[];
+  const {cos,sin,PI}=Math;
+  let vertexCount=0,faceCount=0;
   let seed=7741;
   function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
   function grid(cols,rows,kind,id,fn,freckles=.03,kCorner=false){
     if(coarse){cols=Math.ceil(cols/3);rows=Math.ceil(rows/4);}
+    // Count once before writing the packed buffers. Sample in construction
+    // order so the procedural filaments, cells and stars keep their positions.
+    grids.push({cols,rows,kind,id,fn});
+    if(!coarse)faceCount+=cols*rows*6;
     for(let j=0;j<=rows;j++){
-      const line=[];
+      const line=coarse&&(kind!==3||j===0)?[]:null;
       for(let i=0;i<=cols;i++){
-        const index=data.length/10, u=i/cols,v=j/rows;
-        const [x,y,z,dx=0,dy=0,dz=0]=fn(u,v);
-        data.push(x,y,z,u,v,id,kind,dx,dy,dz);
-        if(coarse)line.push(index*10);
-        if(!coarse&&i&&j){
-          const a=index-cols-2,b=a+1,c=index-1,d=index;
-          faces.push(a,c,b,b,c,d);
-        }
-        if((rand()<freckles && u>.065)||(kind===3 && id<7 && kCorner && j===rows/2 && (i===0||i===cols))||(kind===5 && i===cols&&j===0))sparks.push(index);
+        if(line)line.push(vertexCount*10);
+        if((rand()<freckles && i/cols>.065)||(kind===3 && id<7 && kCorner && j===rows/2 && (i===0||i===cols))||(kind===5 && i===cols&&j===0))sparks.push(vertexCount);
+        vertexCount++;
       }
-      if(coarse&&(kind!==3||j===0))curves.push(line);
+      if(line)curves.push(line);
     }
   }
   // Coordinates in the flower's local 3D studio space, relative to the heart of the flower.
   function silk(rails,id,kind=0) {
     const sample=(rail,t,k)=>3*(1-t)**2*t*rail[k]+3*(1-t)*t*t*rail[k+3]+t**3*rail[k+6];
-    grid(99,65,kind,id,(u,v)=>{
+    // A column shares three cubic-curve samples across every row.
+    const cols=coarse?33:99;
+    const samples=new Float64Array((cols+1)*9);
+    for(let i=0;i<=cols;i++)for(let j=0;j<3;j++)for(let k=0;k<3;k++){
+      samples[9*i+3*j+k]=sample(rails[j],i/cols,k);
+    }
+    grid(99,65,kind,id,(u,v,data,start,i)=>{
       const x=2*v-1;
-      return [0,1,2].map(k=>{
-        const l=sample(rails[0],u,k),m=sample(rails[1],u,k),r=sample(rails[2],u,k);
-        return m+.5*x*(r-l)+x*x*(.5*(l+r)-m);
-      });
+      for(let k=0;k<3;k++){
+        const p=i*9+k,l=samples[p],m=samples[p+3],r=samples[p+6];
+        data[start+k]=m+.5*x*(r-l)+x*x*(.5*(l+r)-m);
+      }
     },.084);
   }
   if(mode===0){
@@ -70,12 +75,18 @@ function sculptureMesh(mode, coarse=false) {
     // Fine filaments rise from the centre in front of the silk.
     for(let n=0;n<23;n++){
       const x=rand()*192-136,y=-30-108*rand(),z=rand()*74;
-      grid(45,2,5,n,(u,v)=>[x*u*u+u*23*sin(n)+1.38*(v-.5),y*(1-(1-u)**2)+u*u*8*sin(n),z*u],.012);
+      const sway=sin(n);
+      grid(45,2,5,n,(u,v,data,start)=>{
+        data[start]=x*u*u+u*23*sway+1.38*(v-.5);
+        data[start+1]=y*(1-(1-u)**2)+u*u*8*sway;
+        data[start+2]=z*u;
+      },.012);
     }
   }else if(mode===1){
-    grid(270,183,2,0,(u,v)=>{
+    grid(270,183,2,0,(u,v,data,start)=>{
       const a=u*2*PI;
-      return [v*cos(a),0,v*sin(a)];
+      data[start]=v*cos(a);
+      data[start+2]=v*sin(a);
     },.095);
     const fans=[
       [[-120,-312,20,-411,-464,-100,-1048,-108,-59],
@@ -94,28 +105,31 @@ function sculptureMesh(mode, coarse=false) {
     // Rails between corresponding vertices keep the exploded view legible.
     const cage=(id,size,offset,detail)=>{
       // Detached cells tumble on different local axes. Their edges and faces stay joined.
-      const transform=(coord,k,vector=false)=>{
-        let [x,y,z]=[0,1,2].map(j=>coord[(j+k)%3]);
+      const ca=cos(id*1.459),sa=sin(id*1.459),cb=cos(id*.732),sb=sin(id*.732);
+      const depth=.52+.43*sin(id);
+      function transform(data,start,k,r,s,t,vector=false){
+        let x=k===0?r:k===1?s:t, y=k===0?s:k===1?t:r, z=k===0?t:k===1?r:s;
         if(id>=7){
-          const a=id*1.459,b=id*.732;
-          [x,y]=[x*cos(a)-y*sin(a),x*sin(a)+y*cos(a)];
-          [x,z]=[x*cos(b)-z*sin(b),x*sin(b)+z*cos(b)];
-          z*=.52+.43*sin(id);
+          const rotated=x*ca-y*sa;
+          y=x*sa+y*ca;
+          x=rotated*cb-z*sb;
+          z=(rotated*sb+z*cb)*depth;
         }
-        return vector?[x,y,z]:[x,y,z].map((d,j)=>offset[j]+d*size);
-      };
+        data[start]=vector?x:offset[0]+x*size;
+        data[start+1]=vector?y:offset[1]+y*size;
+        data[start+2]=vector?z:offset[2]+z*size;
+      }
       for(let k=0;k<3;k++)for(const x of [-1,1])for(const y of [-1,1]){
-        grid(detail,detail===1?1:6,3,id,(u,v)=>{
-          const coord=[x,y,u*2-1],dir=[0,0,1];
-          return transform(coord,k).concat(transform(dir,k,true));
+        grid(detail,detail===1?1:6,3,id,(u,v,data,start)=>{
+          transform(data,start,k,x,y,u*2-1);
+          transform(data,start+7,k,0,0,1,true);
         },.011,k===0);
       }
       if(coarse)return;
       for(let k=0;k<3;k++)for(const side of [-1,1]){
         const n=detail===1?1:14;
-        grid(n,n,4,id,(u,v)=>{
-          const point=[u*2-1,v*2-1,side];
-          return transform(point,k);
+        grid(n,n,4,id,(u,v,data,start)=>{
+          transform(data,start,k,u*2-1,v*2-1,side);
         },detail===1?0:.025);
       }
     };
@@ -124,7 +138,9 @@ function sculptureMesh(mode, coarse=false) {
     if(!coarse)for(let i=0;i<6;i++){
       for(const x of [-1,1])for(const y of [-1,1])for(const z of [-1,1]){
         const line=[x,y,z],p=line.map(v=>v*sizes[i]),q=line.map(v=>v*sizes[i+1]);
-        grid(14,1,6,i,()=>p.concat(q),0);
+        grid(14,1,6,i,(u,v,data,start)=>{
+          data.set(p,start);data.set(q,start+7);
+        },0);
       }
     }
     for(let n=0;n<62;n++){
@@ -133,7 +149,23 @@ function sculptureMesh(mode, coarse=false) {
       cage(7+n,.012+rand()**3*.074,[cos(theta)*cos(lat)*r,sin(lat)*r*.87,sin(theta)*cos(lat)*r],1);
     }
   }
-  return {data:new Float32Array(data),faces:new Uint32Array(faces),sparks:new Uint32Array(sparks),curves};
+  const data=new Float32Array(vertexCount*10);
+  const indices=new Uint32Array(faceCount+sparks.length);
+  indices.set(sparks,faceCount);
+  let index=0,offset=0;
+  for(const {cols,rows,kind,id,fn} of grids){
+    for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++,index++){
+      const u=i/cols,v=j/rows,start=index*10;
+      fn(u,v,data,start,i);
+      data[start+3]=u; data[start+4]=v; data[start+5]=id; data[start+6]=kind;
+      if(!coarse&&i&&j){
+        const a=index-cols-2,b=a+1,c=index-1;
+        indices[offset++]=a;indices[offset++]=c;indices[offset++]=b;
+        indices[offset++]=b;indices[offset++]=c;indices[offset++]=index;
+      }
+    }
+  }
+  return {data,faces:indices.subarray(0,faceCount),sparks:indices.subarray(faceCount),curves};
 }
 
 // One tessellated surface pass, with a second draw that lights up selected vertices.
@@ -215,6 +247,7 @@ void main(){
     for(int k=0;k<4;k++){
       vec3 e=events[k];
       float age=e.z;
+      if(age>=1.29)continue;
       vec2 d=(target-e.xy)/resolution;
       float offset=length(vec2(d.x,d.y*2.1))-.68*age;
       float ring=exp(-184.*offset*offset)*(1.-smoothstep(.1,1.29,age));

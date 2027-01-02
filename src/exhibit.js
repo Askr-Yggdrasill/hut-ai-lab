@@ -1,5 +1,15 @@
 // A small additive renderer with two scales of optical bloom shared by the three works.
 function galleryGL(gl,canvas) {
+  const parallel=gl.getExtension('KHR_parallel_shader_compile'),pending=[];
+  function ready(){
+    // LINK_STATUS and uniform introspection can block the animation thread
+    // for the entire compilation. Only visit a completed program.
+    while(pending.length){
+      if(!gl.getProgramParameter(pending.at(-1),parallel.COMPLETION_STATUS_KHR))return false;
+      pending.pop();
+    }
+    return true;
+  }
   function program(vertex,fragment){
     const result=gl.createProgram();
     for(const [type,src] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]){
@@ -8,6 +18,7 @@ function galleryGL(gl,canvas) {
       gl.attachShader(result,s);gl.deleteShader(s);
     }
     gl.linkProgram(result);
+    if(parallel)pending.push(result);
     // Queue all three programs together so the GPU can link them while we create the mesh.
     let uniforms;
     return ()=>{
@@ -64,6 +75,7 @@ function galleryGL(gl,canvas) {
     frag=vec4(v*power,1.);
   }`);
   const models=[];
+  const powers=[.94,1,1.016],tones=[[1,.49,.82],[.28,1,1],[1,.77,.49]];
   function model(id){
     if(models[id])return models[id];
     const {data,faces,sparks}=sculptureMesh(id);
@@ -75,8 +87,8 @@ function galleryGL(gl,canvas) {
       gl.enableVertexAttribArray(k);
       gl.vertexAttribPointer(k,n,gl.FLOAT,false,40,offset*4);
     }
-    const indices=new Uint32Array(faces.length+sparks.length);
-    indices.set(faces);indices.set(sparks,faces.length);
+    // Both index views are adjacent slices of the mesh's single allocation.
+    const indices=new Uint32Array(faces.buffer);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);
     gl.bindVertexArray(null);
@@ -113,6 +125,16 @@ function galleryGL(gl,canvas) {
     gl.bindTexture(gl.TEXTURE_2D,plates[i].tex);
     gl.uniform1i(where,unit);
   }
+  function release(){
+    // Keep programs and meshes available. Shrink the full-screen bloom
+    // attachments only after the visitor has left this scene for a while.
+    for(const p of plates){
+      if(!p.w||p.w===1&&p.h===1)continue;
+      gl.bindTexture(gl.TEXTURE_2D,p.tex);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+      p.w=p.h=1;
+    }
+  }
   function soften(i,j,dx,dy){
     target(j);
     const u=blur();
@@ -148,11 +170,11 @@ function galleryGL(gl,canvas) {
     gl.uniform2f(f.contact,beak[0]/w,beak[1]/h);
     gl.uniform2f(f.aspect,w/Math.min(w,h),h/Math.min(w,h));
     gl.uniform1f(f.link,link);
-    gl.uniform1f(f.power,reveal*[.94,1,1.016][id]);
-    gl.uniform3fv(f.tone,[[1,.49,.82],[.28,1,1],[1,.77,.49]][id]);
+    gl.uniform1f(f.power,reveal*powers[id]);
+    gl.uniform3fv(f.tone,tones[id]);
     gl.drawArrays(gl.TRIANGLES,0,3);
   }
-  return {draw,model};
+  return {draw,model,release,ready};
 }
 
 // Software rendering shares the same control points and interaction model.
@@ -160,9 +182,16 @@ function galleryGL(gl,canvas) {
 function galleryCPU(canvas){
   const c=canvas.getContext('2d');
   const models=[];
-  const model=i=>models[i] ||= sculptureMesh(i,true);
+  function model(i){
+    if(!models[i]){
+      const mesh=sculptureMesh(i,true);
+      mesh.rows=mesh.curves.map(line=>new Float32Array(line.length*2));
+      models[i]=mesh;
+    }
+    return models[i];
+  }
   const {cos,sin,PI,min,max,exp}=Math;
-  const turn=(x,y,t)=>[x*cos(t)-y*sin(t),y*cos(t)+x*sin(t)];
+  let fade,fadeHeight;
   const sprite=document.createElement('canvas');
   sprite.width=sprite.height=64;
   const pen=sprite.getContext('2d');
@@ -172,7 +201,7 @@ function galleryCPU(canvas){
 
   function draw(s){
     const {w,h,id,center,extent,hand,events,time,spread,reveal,beak,link,impulse}=s;
-    const {data,curves}=model(id);
+    const {data,curves,rows}=model(id);
     const [cx,cy]=center;
     c.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
     c.clearRect(0,0,w,h);
@@ -192,23 +221,20 @@ function galleryCPU(canvas){
     }
     let prev;
     const a=hand[0]*.25,b=-hand[1]*.24;
-    for(const line of curves){
+    for(let l=0;l<curves.length;l++){
+      const line=curves[l],row=rows[l];
       const head=line[0],i=data[head+5],kind=data[head+6],v=data[head+4];
       const box=kind===3,pond=kind===2,filament=kind===5;
       const phase=time*.61+i*1.37;
-      const row=new Float32Array(line.length*2);
       const d=i<7?i/6:.5+.45*sin(i);
-      const roll=.29+.081*sin(time*.48+d*3)+spread*(d-.4);
-      const yaw=.78+.14*sin(time*.48+d*2)+hand[0]*.37+spread*d;
-      const bank=.52+hand[1]*.13+.11*sin(time*.67+d*3);
+      const roll=box?.29+.081*sin(time*.48+d*3)+spread*(d-.4):0;
+      const yaw=box?.78+.14*sin(time*.48+d*2)+hand[0]*.37+spread*d:a+.065*sin(.77*time+i);
+      const bank=box?.52+hand[1]*.13+.11*sin(time*.67+d*3):b-.085*cos(.69*time+i);
+      const ca=cos(yaw),sa=sin(yaw),cb=cos(bank),sb=sin(bank),cr=cos(roll),sr=sin(roll);
       for(let j=0;j<line.length;j++){
         const k=line[j],u=data[k+3];
         let x=data[k],y=data[k+1],z=data[k+2],r=1;
-        if(box){
-          [x,z]=turn(x,z,yaw);[y,z]=turn(y,z,bank);[x,y]=turn(x,y,roll);
-          x+=spread*(d-.45)*2.25;
-          r=16/(16-z);
-        }else if(pond){
+        if(pond){
           const angle=u*2*PI;
           const radius=v*(1+.117*sin(angle*3+time*.46+v*7)+.073*cos(angle*5-v*3+time));
           x=cos(angle)*radius;z=sin(angle)*radius;
@@ -223,14 +249,22 @@ function galleryCPU(canvas){
             y+=.049*sin(71*delta)*exp(-184*delta*delta)*max(0,1-age);
           }
         }else{
-          const force=exp(-((u-impulse*1.3)**2)*16);
-          let f=u*(filament?.18:1);
-          y+=f*(sin(13*v+4*u+phase)*12+sin(phase+u*3)*22);
-          z+=f*(sin(17*v+4*u+phase)*44+force*46);
-          [x,z]=turn(x,z,a+.065*sin(.77*time+i));
-          [y,z]=turn(y,z,b-.085*cos(.69*time+i));
-          [x,y]=turn(x,y,(1-reveal)*(.8+u*.84));
-          r=2100/(2100-z)*(1+.041*sin(phase+u)+force*.056);
+          let force=0;
+          if(!box){
+            force=exp(-((u-impulse*1.3)**2)*16);
+            const f=u*(filament?.18:1);
+            y+=f*(sin(13*v+4*u+phase)*12+sin(phase+u*3)*22);
+            z+=f*(sin(17*v+4*u+phase)*44+force*46);
+          }
+          const rx=x*ca-z*sa,rz=z*ca+x*sa,ry=y*cb-rz*sb;
+          z=rz*cb+y*sb;
+          const spin=(1-reveal)*(.8+u*.84);
+          const c=box?cr:cos(spin),s=box?sr:sin(spin);
+          x=rx*c-ry*s; y=ry*c+rx*s;
+          if(box){
+            x+=spread*(d-.45)*2.25;
+            r=16/(16-z);
+          }else r=2100/(2100-z)*(1+.041*sin(phase+u)+force*.056);
         }
         x=cx+x*extent[0]*r*reveal/(kind===1?1095:1);
         y=cy+y*extent[1]*r*reveal/(kind===1?225:1);
@@ -288,8 +322,11 @@ function galleryCPU(canvas){
     }
     if(id===0)gleam(beak[0],beak[1],27,link);
     // Keep the edges of the light sculpture away from typography at both poles.
-    const fade=c.createLinearGradient(0,0,0,h);
-    for(const [t,color] of [[0,'#0000'],[.065,'#0002'],[.14,'#000'],[.66,'#000'],[.76,'#0000']])fade.addColorStop(t,color);
+    if(fadeHeight!==h){
+      fadeHeight=h;
+      fade=c.createLinearGradient(0,0,0,h);
+      for(const [t,color] of [[0,'#0000'],[.065,'#0002'],[.14,'#000'],[.66,'#000'],[.76,'#0000']])fade.addColorStop(t,color);
+    }
     c.globalAlpha=1;c.globalCompositeOperation='destination-in';c.fillStyle=fade;c.fillRect(0,0,w,h);
     c.globalCompositeOperation='lighter';
     gleam(cx,cy,142,.67);
@@ -306,11 +343,25 @@ function createGallery(canvas,requestFrame){
   let push=-12,spread=0,drag=null,aim=0;
   const waves=new Float32Array(12);
   for(let j=2;j<waves.length;j+=3)waves[j]=12;
-  let gl;
+  const state={center:[0,0],extent:[0,0],beak:[0,0],events:waves,hand};
+  let gl,releaseTimer=0;
+  const idle=fn=>window.requestIdleCallback?window.requestIdleCallback(fn,{timeout:900}):setTimeout(fn,100);
   function init(){
     if(render)return;
     gl=canvas.getContext('webgl2',{antialias:false,alpha:false,depth:false});
     render=gl?galleryGL(gl,canvas):galleryCPU(canvas);
+  }
+  function releaseBuffers(){
+    clearTimeout(releaseTimer);releaseTimer=0;
+    if(id!==-1||!render)return;
+    canvas.width=canvas.height=1;
+    if(gl&&!gl.isContextLost())render.release();
+  }
+  function hide(){
+    canvas.hidden=true;
+    if(render&&!releaseTimer&&max(canvas.width,canvas.height)>64){
+      releaseTimer=setTimeout(releaseBuffers,6500);
+    }
   }
   function to(index,instant){
     wanted=index;
@@ -318,73 +369,105 @@ function createGallery(canvas,requestFrame){
     changed=clock;
     drag=null;pointer.fill(0);
     if(index>=0){
+      clearTimeout(releaseTimer);releaseTimer=0;
       init();
-      render.model(index);
+      // A change of direction can be superseded during the fade. Only
+      // prepare the latest mesh, with a synchronous fallback on first draw.
+      if(!instant&&gl)idle(()=>{
+        if(wanted===index&&!gl.isContextLost())render.model(index);
+      });
       if(id<0)id=index;
       aim=0;
     }
-    canvas.hidden=id===-1;
+    if(id===-1)hide();
+    else canvas.hidden=!progress;
   }
   function warm(view){
-    // Pay shader compilation, allocation and the first draw once, before takeoff.
-    init();
-    if(!gl||gl.isContextLost())return;
-    for(let k=0;k<3;k++)render.model(k);
-    if(id<0){
+    // Never block first paint or allocate a viewport-sized bloom chain
+    // for a hidden gallery. The tiny pass primes the first work only.
+    if(id!==-1||render||view.reduced)return;
+    function prime(){
+      if(document.hidden||id!==-1||gl.isContextLost())return;
+      if(!render.ready()){
+        setTimeout(prime,32);
+        return;
+      }
       id=0;
-      draw({...view,dt:0},{energy:1},{beak:{X:0,Y:0}},true);
-      id=-1;
+      try{draw({...view,dt:0},{energy:1},{beak:{X:0,Y:0}},true);}
+      finally{id=-1;}
     }
+    idle(()=>{
+      if(document.hidden||render||id!==-1)return;
+      init();
+      if(!gl)return;
+      idle(()=>{
+        if(document.hidden||id!==-1||gl.isContextLost())return;
+        render.model(0);
+        prime();
+      });
+    });
   }
   function draw(view,pose,joints,preparing=false){
     if(id===-1||!render||gl?.isContextLost())return;
+    if(gl&&!render.ready()){
+      if(wanted<0){id=-1;progress=0;hide();}
+      else requestFrame();
+      return;
+    }
     const {w,h,portrait,reduced}=view;
     const dt=view.dt;
     if(!reduced)clock+=dt;
     if(!preparing&&wanted!==id){
       progress=max(0,progress-dt*2.32);
       if(progress===0)id=wanted;
-      if(id<0){canvas.hidden=true;return;}
+      if(id<0){hide();return;}
     }else if(!preparing&&progress<1&&clock-changed>.323)progress=min(1,progress+dt*.778);
     const reveal=preparing?1:progress*progress*(3-2*progress);
-    const ratio=gl?min(devicePixelRatio*1.19,2.25,Math.sqrt(3350000/(w*h))):min(devicePixelRatio,1.55,Math.sqrt(2180000/(w*h)));
-    if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){
-      canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
-    }
     const ease=reduced?1:1-Math.exp(-dt*6);
     for(let j=0;j<2;j++)hand[j]+=(pointer[j]-hand[j])*ease;
     spread+=(aim-spread)*ease;
     if(!drag)aim*=Math.exp(-dt*2.28);
     for(let j=2;j<waves.length;j+=3)waves[j]+=dt;
+    if(!reveal){
+      if(!canvas.hidden)canvas.hidden=true;
+      return;
+    }
+    const ratio=preparing?64/max(w,h):gl?min(devicePixelRatio*1.19,2.25,Math.sqrt(3350000/(w*h))):min(devicePixelRatio,1.55,Math.sqrt(2180000/(w*h)));
+    const width=max(1,Math.round(w*ratio)),height=max(1,Math.round(h*ratio));
+    if(canvas.width!==width)canvas.width=width;
+    if(canvas.height!==height)canvas.height=height;
+    if(!preparing&&canvas.hidden)canvas.hidden=false;
     const narrow=w/h<.68;
-    const flower=min(w/(narrow?1408:portrait?1532:1664),h/(portrait?1315:1135));
-    const size=min(w*(portrait?.219:.154),h*(portrait?.188:.199));
     const bill=joints.beak;
-    const beak=[bill.X,bill.Y];
+    const {center,extent,beak}=state;
+    beak[0]=bill.X;beak[1]=bill.Y;
     const base=portrait?.416:.407;
-    const centers=[
-      [narrow?.513:portrait?.562:.583,narrow?.442:base],
-      [portrait?.479:.514,portrait?.473:.477],
-      [portrait?.476:.479,base]
-    ];
-    const center=[centers[id][0]*w,centers[id][1]*h];
-    if(id===1){
+    if(id===0){
+      const flower=min(w/(narrow?1408:portrait?1532:1664),h/(portrait?1315:1135));
+      center[0]=(narrow?.513:portrait?.562:.583)*w;
+      center[1]=(narrow?.442:base)*h;
+      extent[0]=flower;extent[1]=flower*(narrow?1.61:portrait?1.13:1);
+    }else if(id===1){
+      center[0]=(portrait?.479:.514)*w;
+      center[1]=(portrait?.473:.477)*h;
       const contact=(1-pose.energy)*reveal*.82;
       center[0]+=contact*(bill.X-center[0]);
       center[1]+=contact*(bill.Y-center[1]);
+      extent[0]=max(w*.74,h*.525);extent[1]=h*(portrait?.184:.219);
+    }else{
+      center[0]=(portrait?.476:.479)*w;center[1]=base*h;
+      extent[0]=extent[1]=min(w*(portrait?.219:.154),h*(portrait?.188:.199));
     }
-    const extent=[
-      [flower,flower*(narrow?1.61:portrait?1.13:1)],
-      [max(w*.74,h*.525),h*(portrait?.184:.219)],
-      [size,size]
-    ][id];
-    const link=reveal*(1-pose.energy)*(wanted===id?1:0);
-    render.draw({w,h,id,time:clock,impulse:clock-push,reveal,center,extent,beak,link,hand,spread,events:waves});
+    state.w=w;state.h=h;state.id=id;state.time=clock;state.impulse=clock-push;
+    state.reveal=reveal;state.link=reveal*(1-pose.energy)*(wanted===id?1:0);
+    state.spread=spread;
+    render.draw(state);
   }
   function point(e){
-    pointer[0]=2*e.clientX/field.clientWidth-1;
-    pointer[1]=2*e.clientY/field.clientHeight-1;
-    if(drag)aim=max(-1,min(1,(e.clientX-drag.x)/field.clientWidth*2.6));
+    const w=state.w||field.clientWidth,h=state.h||field.clientHeight;
+    pointer[0]=2*e.clientX/w-1;
+    pointer[1]=2*e.clientY/h-1;
+    if(drag)aim=max(-1,min(1,(e.clientX-drag.x)/w*2.6));
     requestFrame();
   }
   field.addEventListener('pointermove',point);
@@ -405,6 +488,7 @@ function createGallery(canvas,requestFrame){
     requestFrame();
   }
   for(const type of ['pointercancel','pointerup','pointerleave'])field.addEventListener(type,release);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&releaseTimer)releaseBuffers();});
   canvas.addEventListener('webglcontextlost',e=>e.preventDefault());
   canvas.addEventListener('webglcontextrestored',()=>{render=null;init();requestFrame();});
   return {to,draw,warm};

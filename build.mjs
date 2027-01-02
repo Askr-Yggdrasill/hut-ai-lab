@@ -1,4 +1,4 @@
-// Export one portable HTML file. Keeping images inline also allows canvas export via file://.
+// Inline the artwork, fonts and scripts so the page also works offline via file://.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 
@@ -6,7 +6,8 @@ const read = path => readFileSync(new URL(path, import.meta.url));
 const source = path => read('src/' + path).toString('utf8');
 const data = new Map();
 function image(path) {
-  if (!data.has(path)) data.set(path, 'data:image/webp;base64,' + read(path).toString('base64'));
+  const type = path.split('.').pop().toLowerCase().replace(/^jpg$/, 'jpeg');
+  if (!data.has(path)) data.set(path, 'data:image/' + type + ';base64,' + read(path).toString('base64'));
   return data.get(path);
 }
 
@@ -17,7 +18,7 @@ function build() {
     .replace(/<script src="([\w.-]+)"><\/script>/g, (_, file) => '<script>\n' + source(file) + '</script>')
     .replace('BODONI_FONT', () => 'data:font/woff2;base64,' + read(font+'files/bodoni-moda-latin-standard-italic.woff2').toString('base64'))
     .replace('<!-- FONT_LICENSE -->', () => '<script type="text/plain" id="font-license">\n' + read(font+'LICENSE').toString() + '\n</script>')
-    .replace(/\.\.\/(assets\/[\w-]+\.webp)/g, (_, path) => image(path));
+    .replace(/\.\.\/(assets\/[^"'\\/\r\n?#:]+?\.(?:webp|png|jpe?g|avif))(?=["')])/gi, (_, path) => image(path));
   writeFileSync(new URL('index.html', import.meta.url), html);
   console.log('index.html', Math.round(Buffer.byteLength(html) / 1024), 'KiB,', data.size, 'embedded images');
   return html;
