@@ -15,15 +15,12 @@
   <svg aria-hidden="true" width="0" height="0" class="symbols">
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
     <symbol id="long-arrow" viewBox="0 0 36 20"><path d="M1 10h34M26 2l9 8-9 8"/></symbol>
-    <symbol id="x" viewBox="0 0 24 24"><path d="M3 3l18 18M21 3 3 21"/></symbol>
-    <symbol id="download" viewBox="0 0 24 24"><path d="M12 1v17m-6-6 6 6 6-6M2 22h20"/></symbol>
   </svg>
   <div class="sky" aria-hidden="true">
-    <img class="night" id="night" src="../assets/night.webp" alt="">
-    <img class="dawn" id="aurora" src="../assets/aurora.webp" alt="">
+    <img class="night" src="../assets/night.webp" alt="">
+    <img class="dawn" src="../assets/aurora.webp" alt="">
     <div class="shadow for-gallery"></div>
     <div class="shadow for-lab"></div>
-    <div class="shadow for-card"></div>
     <canvas id="silk"></canvas>
     <canvas id="exhibit"></canvas>
   </div>
@@ -34,7 +31,7 @@
   </div>
   <header>
     <a class="brand" href="#home">
-      <img id="mark" src="../assets/mark.webp" alt="">
+      <img src="../assets/mark.webp" alt="">
       <span>湖南工业大学</span><i></i><span>双创实验室</span>
     </a>
     <nav aria-label="主导航" id="nav">
@@ -42,10 +39,9 @@
       <a href="#focus">方向</a>
       <a href="#lab">实验</a>
       <a href="#about">关于</a>
-      <a href="#join" class="join">加入我们<svg><use href="#arrow"/></svg></a>
+      <button class="join" disabled>加入我们</button>
     </nav>
     <button class="menu" aria-label="目录" aria-expanded="false" aria-controls="nav"><i></i><i></i></button>
-    <button class="dismiss" aria-label="关闭名片"><svg><use href="#x"/></svg></button>
   </header>
   <main>
     <section class="page active" id="home" aria-labelledby="title">
@@ -69,56 +65,19 @@
     </section>
     <section class="page" id="lab" aria-label="互动实验" inert>
       <canvas id="particles" role="img" aria-label="发光粒子组成的 HUT"></canvas>
-      <div class="controls appear">
-        <form id="words">
-          <input id="word" value="HUT" maxlength="10" autocomplete="off" spellcheck="false" required
-            placeholder="输入文字" aria-label="输入文字，按回车生成星光" title="输入文字，按回车生成星光">
-          <button aria-label="生成粒子" title="生成粒子"><svg><use href="#arrow"/></svg></button>
-        </form>
-        <button class="save" aria-label="保存画面" title="保存画面"><svg><use href="#download"/></svg></button>
-      </div>
+      <form id="words" class="appear">
+        <input id="word" value="HUT" maxlength="10" autocomplete="off" spellcheck="false" required
+          placeholder="输入文字" aria-label="输入文字，按回车生成星光" title="输入文字，按回车生成星光">
+        <button aria-label="生成粒子" title="生成粒子"><svg><use href="#arrow"/></svg></button>
+      </form>
     </section>
     <section class="page" id="about" aria-labelledby="about-title" inert>
       <div class="about-copy">
         <h2 class="appear" id="about-title">关于我们</h2>
         <p class="appear">湖南工业大学双创实验室 · AI 辅助项目组<br>我们和 AI 一起，把想法做成作品。</p>
-        <a class="circle-link join appear" href="#join"><i><svg><use href="#arrow"/></svg></i>加入我们</a>
       </div>
-    </section>
-    <section class="page" id="join" aria-labelledby="join-title" inert>
-      <div class="signature appear">
-        <em>Hello,</em>
-        <span id="greeting">创造者</span>
-        <small><span id="field">AI 辅助开发</span><i></i>AI 辅助项目组</small>
-      </div>
-      <form id="profile" class="appear">
-        <h2 id="join-title">加入我们</h2>
-        <p>先做一张属于你的创意名片。</p>
-        <label for="name">你的昵称</label>
-        <input id="name" maxlength="12" placeholder="创造者" autocomplete="off">
-        <label for="interest">感兴趣的方向</label>
-        <div class="select">
-          <select id="interest">
-            <option>AI 辅助开发</option>
-            <option>生成式设计</option>
-            <option>智能交互</option>
-          </select>
-        </div>
-        <button class="circle-link"><i><svg class="down"><use href="#arrow"/></svg></i>
-          <span>下载名片<small>仅在本机生成，不提交报名信息</small></span>
-        </button>
-      </form>
     </section>
   </main>
-  <footer>
-    <button class="circle-link" id="more"><i><svg class="down"><use href="#arrow"/></svg></i><span>向下探索</span></button>
-    <div class="index" aria-label="章节导航">
-      <button id="prev" aria-label="上一幕" title="上一幕">01</button>
-      <div class="measure"><i></i></div>
-      <button id="end" aria-label="最后一幕" title="最后一幕">04</button>
-    </div>
-  </footer>
-  <span id="notice" role="status"></span>
   <script src="bird.js"></script>
   <script src="sky.js"></script>
   <script src="forms.js"></script>
